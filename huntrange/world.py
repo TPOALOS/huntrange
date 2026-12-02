@@ -6,13 +6,16 @@ import datetime
 import json
 import random
 
-FILES = ("auth.log", "access.log", "process.jsonl")
+FILES = ("auth.log", "access.log", "process.jsonl", "cloud.jsonl")
 LEVELS = {"easy": 120, "normal": 500, "hard": 2000}      # benign activities per day
 NAMES = ["alice", "bruno", "chen", "dana", "emre", "farah", "goran", "hana", "ines", "jonas", "kaya", "lena", "mehmet", "nora"]
 AGENTS = ["Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0",
           "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/17.5 Safari/605.1.15",
           "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0 Safari/537.36"]
 PAGES = ["/", "/products", "/products/42", "/about", "/contact", "/static/app.js", "/static/site.css", "/login", "/api/items", "/cart"]
+CI_IP = "198.51.100.240"                               # the build server
+CONSOLE = "Console/1.0 (browser)"
+SDK = "cloud-sdk/3.4 python/3.12"
 SCANNER_IP = "192.0.2.10"                                # the company's own, authorised vulnerability scanner
 
 
@@ -34,6 +37,7 @@ class World:
         people = r.sample(NAMES, 7)
         ips = r.sample(range(20, 220), 7)
         self.people = people
+        self.absent = None                                # somebody who is away and leaves no ordinary traces
         self.admin, self.dev = people[0], people[1]
         self.home = {p: "198.51.100.%d" % ip for p, ip in zip(people, ips)}
         self.services = ["deploy", "backup"]
@@ -73,6 +77,11 @@ class World:
             rec["ParentImage"] = parent
         self._add(ts, "process.jsonl", json.dumps(rec), step)
 
+    def cloud(self, ts, user, ip, action, target="", mfa=False, error=None, agent=SDK, step=None):
+        rec = {"timestamp": ts.strftime("%Y-%m-%dT%H:%M:%SZ"), "User": user, "SourceIp": ip, "Action": action, "Target": target,
+               "Mfa": mfa, "Result": error or "Success", "UserAgent": agent}
+        self._add(ts, "cloud.jsonl", json.dumps(rec), step)
+
     # -- activities made of several lines
     def ssh_fail(self, ts, user, ip, host="web01", step=None, invalid=False):
         port = self.rng.randint(30000, 60999)
@@ -94,11 +103,12 @@ class World:
     # -- ordinary days
     def noise(self):
         r = self.rng
+        here = [p for p in self.people if p != self.absent]
         for _ in range(LEVELS[self.level]):
             ts = self.at(0) + datetime.timedelta(seconds=r.randrange(86400))
             office = self.at(r.choices(range(7, 20), weights=[2, 6, 9, 9, 8, 6, 8, 9, 9, 7, 5, 2, 1])[0], r.randrange(60), r.randrange(60))
             kind = r.choices(["web", "ssh", "sudo", "proc", "cron", "typo", "bot"], weights=[52, 9, 6, 16, 9, 3, 5])[0]
-            who = r.choice(self.people)
+            who = r.choice(here)
             if kind == "web":
                 ip = "198.51.100.%d" % r.randint(1, 254)
                 for i in range(r.randint(1, 4)):
@@ -133,3 +143,30 @@ class World:
         for path in ("/", "/login", "/admin", "/server-status", "/.well-known/security.txt"):
             t = self.later(t, 1, 5)
             self.web(t, SCANNER_IP, path, 404 if path != "/" else 200, agent="ExampleCorp-VulnScan/2.1 (authorised)")
+        self.cloud_noise()
+
+    def cloud_noise(self):
+        """Ordinary use of the cloud account. Runs last, so it does not change the other logs of a seed."""
+        r = self.rng
+        here = [p for p in self.people if p != self.absent]
+        for _ in range(LEVELS[self.level] // 4):
+            ts = self.at(0) + datetime.timedelta(seconds=r.randrange(86400))
+            office = self.at(r.randint(7, 18), r.randrange(60), r.randrange(60))
+            who = r.choice(here)
+            kind = r.choices(["ci", "login", "look", "read", "oops"], weights=[40, 14, 20, 22, 4])[0]
+            if kind == "ci":
+                self.cloud(ts, "ci-bot", CI_IP, r.choice(["PutObject", "PutObject", "DescribeInstances", "UpdateService"]), r.choice(["web-assets", "releases"]))
+            elif kind == "login":
+                self.cloud(office, who, self.home[who], "ConsoleLogin", mfa=True, agent=CONSOLE)
+            elif kind == "look":
+                boss = r.choice([self.admin, self.dev])
+                self.cloud(office, boss, self.home[boss], r.choice(["ListBuckets", "DescribeInstances", "ListUsers", "GetCostReport"]), mfa=True, agent=CONSOLE)
+            elif kind == "read":
+                self.cloud(office, who, self.home[who], "GetObject", r.choice(["web-assets/logo.svg", "handbook/holidays.pdf", "releases/notes.txt"]), mfa=True, agent=CONSOLE)
+            else:
+                self.cloud(office, who, self.home[who], "ConsoleLogin", error="WrongPassword", agent=CONSOLE)
+                self.cloud(self.later(office, 10, 40), who, self.home[who], "ConsoleLogin", mfa=True, agent=CONSOLE)
+        t = self.at(3, r.randrange(50))
+        for i in range(12):
+            t = self.later(t, 1, 4)
+            self.cloud(t, "backup-bot", "198.51.100.250", "GetObject", "customer-exports/part-%02d.csv" % i)

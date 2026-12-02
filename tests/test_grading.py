@@ -72,6 +72,25 @@ class RuleTests(unittest.TestCase):
         for s in ("slow-spray", "insider"):
             self.assertLess(grading.grade_rules(s, 2, "easy", rules)["score"], 50, s)
 
+    def test_new_scenarios_can_be_solved_with_rules(self):
+        def rule(i, product, selection, condition, extra=""):
+            return ("title: r%d\nid: 55555555-5555-4555-8555-%012d\nlogsource: {product: %s}\ndetection:\n  s:\n%s%s\n  condition: %s\nlevel: high\n"
+                    % (i, i, product, "".join("    %s\n" % l for l in selection), extra, condition))
+        cases = {
+            "leaked-key": [rule(1, "cloud", ["User: ci-bot", "UserAgent|contains: cli"], "s"), rule(2, "cloud", ["Action: [StopLogging, StartLogging]"], "s"),
+                           rule(3, "cloud", ["Action: GetObject", "UserAgent|contains: cli"], "s")],
+            "far-away": [rule(4, "cloud", ["Result: WrongPassword"], "s | count() by SourceIp > 4", "  timeframe: 30m"), rule(5, "cloud", ["Result: MfaFailed"], "s")],
+            "hot-cpu": [rule(6, "linux", ["Image|startswith: /dev/shm/"], "s"), rule(7, "linux", ["CommandLine|contains: /dev/shm/"], "s"),
+                        rule(8, "linux", ["CommandLine|contains: pkill -f"], "s"), rule(9, "nginx", ["UserAgent|contains: python-requests"], "s")],
+            "locked-files": [rule(10, "linux", ["CommandLine|contains: [rm -rf /srv, systemctl stop, systemctl disable]"], "s"),
+                             rule(11, "linux", ["Image|startswith: /var/tmp/"], "s"), rule(12, "linux", ["CommandLine|contains: /var/tmp/n "], "s"),
+                             rule(13, "linux", ["EventType: sudo_command", "CommandLine: /bin/bash"], "s")],
+        }
+        for name, texts in cases.items():
+            r = grading.grade_rules(name, 3, "normal", grading.load_rules("---\n".join(texts)))
+            self.assertGreaterEqual(r["score"], 60, (name, r["score"], r["steps"]))
+            self.assertEqual(r["clean_day_alerts"], 0, name)
+
     def test_clean_days_have_no_truth(self):
         d = grading.CleanDay(1, "easy")
         self.assertEqual(d.truth, {})

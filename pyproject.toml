@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "huntrange"
-version = "0.1.0"
+version = "0.2.0"
 description = "Offline blue-team range: investigate made-up incidents in realistic logs, then write detection rules that are graded on days you have not seen. Pure Python, no dependencies."
 readme = "README.md"
 requires-python = ">=3.9"

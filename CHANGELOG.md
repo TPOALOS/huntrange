@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+- Four scenarios: Every file is locked (ransomware), The key in the repository (leaked cloud key), The fan that never stops (cryptocurrency miner) and The colleague far away (no compromise).
+- A fourth log, `cloud.jsonl`: the audit trail of a cloud account, with its own ordinary activity.
+- Cases from 0.1.0 keep their questions, answers and other logs; they gain the cloud log.
+
 ## 0.1.0
 
 First version.

@@ -9,6 +9,7 @@ from .world import FILES, World
 
 TIME_TOLERANCE = 2                                       # minutes
 MAX_RULE_BYTES = 100000
+LOGSOURCE = {"process.jsonl": {"product": "linux", "category": "process_creation"}, "cloud.jsonl": {"product": "cloud", "service": "audit"}}
 UNSEEN, CLEAN = 3, 2                                     # attack days and ordinary days used for rules
 
 
@@ -90,7 +91,7 @@ def alerts(case, rules):
             path = os.path.join(d, name)
             with open(path, "w", encoding="utf-8") as fh:
                 fh.write("".join(l + "\n" for l in case.lines[name]))
-            tags = {"product": "linux", "category": "process_creation"} if name == "process.jsonl" else None
+            tags = LOGSOURCE.get(name)
             eng = dl_engine.Engine(rules)
             for a in eng.run(dl_events.read_events(path, "auto", year=case.day.year, logsource=tags)):
                 out.add((name, a.line, a.rule.title))

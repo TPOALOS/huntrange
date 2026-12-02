@@ -19,14 +19,19 @@ Pure Python standard library, no accounts, no network, nothing to set up.
 | Scenario | Difficulty | Starter rules score |
 |---|---|---|
 | The guessed password | 1 | 88 |
+| The fan that never stops | 2 | 25 |
+| Too many alarms | 2 | 84 |
 | Low and slow | 2 | 11 |
 | Something in the uploads | 2 | 61 |
-| Too many alarms | 2 | 84 |
+| The colleague far away | 3 | 0 |
 | The last week at work | 3 | 26 |
+| The key in the repository | 3 | 0 |
+| Every file is locked | 3 | 21 |
 | A helpful install script | 3 | 77 |
 | From the website to the database | 4 | 42 |
 
-The last column is what the 42 starter rules of [detectlite](https://github.com/TPOALOS/detectlite) get (seed 7, normal level). Beat them.
+The last column is what the 42 starter rules of [detectlite](https://github.com/TPOALOS/detectlite) get (seed 7, normal level). Beat them. They
+have no rules for the cloud log, so the two cloud scenarios start at 0.
 
 Every new case has other people, addresses, times and file names, so a scenario can be played again. `easy`, `normal` and `hard` set the
 amount of ordinary activity: mistyped passwords, maintenance, backups, bots and the company's own scanner are all in there.
@@ -42,6 +47,9 @@ python3 -m huntrange hint case1 shell
 python3 -m huntrange rules case1 my-rules.yml               # without a file: the starter rules
 python3 -m huntrange solution case1
 ```
+
+Each case has `auth.log`, `access.log`, `process.jsonl` and `cloud.jsonl`. In rules, `cloud.jsonl` is `logsource: {product: cloud}` with the
+fields `User`, `SourceIp`, `Action`, `Target`, `Mfa`, `Result` and `UserAgent`.
 
 The logs are plain files, so `grep`, `awk` or your own tools work too. The same scenario, seed and level always give the same case.
 
