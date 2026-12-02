@@ -1,0 +1,44 @@
+title: sudoers file modified from the command line
+id: 58dac343-571f-46fa-ba6c-878d5093c57d
+status: test
+description: |
+  A command writes to /etc/sudoers or /etc/sudoers.d/ without visudo (echo,
+  tee, sed -i, cp, mv, chmod). Attackers append NOPASSWD entries to keep root
+  access. visudo itself is excluded because it validates the file.
+references:
+  - https://attack.mitre.org/techniques/T1548/003/
+author: detectlite contributors
+date: 2026-11-15
+tags:
+  - attack.privilege_escalation
+  - attack.defense_evasion
+  - attack.t1548.003
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection_path:
+    CommandLine|contains: /etc/sudoers
+  selection_write:
+    CommandLine|contains:
+      - '>'
+      - 'tee '
+      - 'sed -i'
+      - 'cp '
+      - 'mv '
+      - 'chmod '
+      - 'ln -s'
+  filter_visudo:
+    CommandLine|contains: visudo
+  condition: selection_path and selection_write and not filter_visudo
+falsepositives:
+  - Configuration management tools that template sudoers drop-in files
+level: high
+tests:
+  match:
+    - {CommandLine: "echo 'eve ALL=(ALL) NOPASSWD: ALL' >> /etc/sudoers"}
+    - {CommandLine: "tee -a /etc/sudoers.d/90-eve"}
+  nomatch:
+    - {CommandLine: "visudo -c -f /etc/sudoers"}
+    - {CommandLine: "cat /etc/sudoers"}
+    - {CommandLine: "ls -l /etc/sudoers.d/"}

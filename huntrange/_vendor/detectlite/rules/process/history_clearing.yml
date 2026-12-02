@@ -1,0 +1,49 @@
+title: Shell history cleared or disabled
+id: e632246e-145d-4b9d-89dd-a9de7367dc39
+status: test
+description: |
+  The shell history is wiped (history -c), disabled (unset HISTFILE,
+  HISTFILE=/dev/null, HISTSIZE=0) or the history file is deleted, truncated or
+  linked to /dev/null.
+references:
+  - https://attack.mitre.org/techniques/T1070/003/
+author: detectlite contributors
+date: 2026-11-15
+tags:
+  - attack.defense_evasion
+  - attack.t1070.003
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection_cmd:
+    CommandLine|contains:
+      - history -c
+      - unset HISTFILE
+      - HISTFILE=/dev/null
+      - HISTSIZE=0
+      - HISTFILESIZE=0
+  selection_file:
+    CommandLine|contains:
+      - .bash_history
+      - .zsh_history
+  selection_destroy:
+    CommandLine|contains:
+      - 'rm '
+      - '> '
+      - shred
+      - truncate
+      - /dev/null
+  condition: selection_cmd or (selection_file and selection_destroy)
+falsepositives:
+  - Privacy-conscious users clearing their own history
+level: medium
+tests:
+  match:
+    - {CommandLine: "history -c"}
+    - {CommandLine: "export HISTFILE=/dev/null"}
+    - {CommandLine: "ln -sf /dev/null ~/.bash_history"}
+    - {CommandLine: "rm -f /root/.bash_history"}
+  nomatch:
+    - {CommandLine: "history | tail"}
+    - {CommandLine: "cp ~/.bash_history /backup/"}

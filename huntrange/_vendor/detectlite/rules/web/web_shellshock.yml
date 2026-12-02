@@ -1,0 +1,31 @@
+title: Shellshock probe in HTTP headers
+id: 4db26069-71bd-4fae-b63a-92b17cff3ce3
+status: test
+description: |
+  The User-Agent or Referer header begins a bash function definition "() {",
+  the Shellshock (CVE-2014-6271) payload still sprayed by scanners against CGI
+  endpoints.
+references:
+  - https://attack.mitre.org/techniques/T1190/
+author: detectlite contributors
+date: 2026-11-15
+tags:
+  - attack.initial_access
+  - attack.t1190
+  - cve.2014-6271
+logsource:
+  category: webserver
+detection:
+  selection:
+    - UserAgent|contains: '() {'
+    - Referer|contains: '() {'
+  condition: selection
+falsepositives:
+  - None expected
+level: high
+tests:
+  match:
+    - {SrcIp: 203.0.113.42, UserAgent: "() { :; }; echo; /bin/cat /etc/passwd"}
+    - {SrcIp: 203.0.113.42, UserAgent: "Mozilla/5.0", Referer: "() { ignored; }; /bin/id"}
+  nomatch:
+    - {SrcIp: 198.51.100.30, UserAgent: "Mozilla/5.0 (compatible)", Referer: "https://example.com/"}

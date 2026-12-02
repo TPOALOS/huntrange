@@ -1,0 +1,33 @@
+title: New local user account created
+id: e9f0de78-4967-4c76-8726-062997ab0e15
+status: test
+description: |
+  A local account was created, seen either as a useradd/adduser log line or
+  as the command line that creates it. Attackers add accounts to keep access.
+references:
+  - https://attack.mitre.org/techniques/T1136/001/
+author: detectlite contributors
+date: 2026-11-15
+tags:
+  - attack.persistence
+  - attack.t1136.001
+logsource:
+  product: linux
+detection:
+  selection_log:
+    EventType: user_added
+  selection_cmd:
+    CommandLine|re: '(^|[\s/;&|])(useradd|adduser)\s'
+  condition: 1 of selection_*
+falsepositives:
+  - Provisioning by configuration management or an administrator onboarding a colleague
+level: medium
+tests:
+  match:
+    - {EventType: user_added, TargetUser: backup2, Shell: /bin/bash}
+    - {CommandLine: "useradd -m -s /bin/bash backup2"}
+    - {CommandLine: "/usr/sbin/adduser --disabled-password svc"}
+  nomatch:
+    - {EventType: group_added, Group: docker}
+    - {CommandLine: "id backup2"}
+    - {CommandLine: "man useradd.conf"}

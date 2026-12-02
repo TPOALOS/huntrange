@@ -1,0 +1,45 @@
+title: Host firewall disabled or flushed
+id: 58ee1592-ecc4-4475-bd02-6968151a3dd8
+status: test
+description: |
+  The host firewall is turned off (ufw disable, firewalld stopped) or its rules
+  are flushed (iptables -F, nft flush ruleset), opening the host to inbound
+  connections.
+references:
+  - https://attack.mitre.org/techniques/T1562/004/
+author: detectlite contributors
+date: 2026-11-15
+tags:
+  - attack.defense_evasion
+  - attack.t1562.004
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection:
+    CommandLine|contains:
+      - ufw disable
+      - iptables --flush
+      - nft flush ruleset
+      - systemctl stop firewalld
+      - systemctl disable firewalld
+      - systemctl stop ufw
+      - systemctl disable ufw
+  selection_flags:
+    CommandLine|contains|cased:
+      - iptables -F
+      - ip6tables -F
+      - iptables -P INPUT ACCEPT
+  condition: 1 of selection*
+falsepositives:
+  - Firewall reconfiguration scripts that flush and then reload rules
+level: medium
+tests:
+  match:
+    - {CommandLine: "ufw disable"}
+    - {CommandLine: "iptables -F"}
+    - {CommandLine: "nft flush ruleset"}
+  nomatch:
+    - {CommandLine: "ufw status verbose"}
+    - {CommandLine: "iptables -f"}
+    - {CommandLine: "iptables -L -n"}

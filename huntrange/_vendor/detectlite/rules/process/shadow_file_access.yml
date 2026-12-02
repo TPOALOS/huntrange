@@ -1,0 +1,37 @@
+title: Password hash file read or copied
+id: 9dd8f6a7-515d-48cf-8559-456fe63ab188
+status: test
+description: |
+  /etc/shadow or /etc/gshadow is read, copied, archived, encoded or sent
+  somewhere by a general-purpose tool. Hashes can then be cracked offline.
+references:
+  - https://attack.mitre.org/techniques/T1003/008/
+author: detectlite contributors
+date: 2026-11-15
+tags:
+  - attack.credential_access
+  - attack.t1003.008
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection_path:
+    CommandLine|contains:
+      - /etc/shadow
+      - /etc/gshadow
+  selection_tool:
+    CommandLine|re: '(^|[\s/;&|])(cat|less|more|head|tail|cp|scp|rsync|base64|xxd|od|strings|tar|zip|nc|curl|python3?|perl|awk|grep|unshadow|john|hashcat)\s'
+  condition: selection_path and selection_tool
+falsepositives:
+  - Backup jobs that archive /etc
+  - Compliance scanners that check shadow permissions
+level: high
+tests:
+  match:
+    - {CommandLine: "cat /etc/shadow"}
+    - {CommandLine: "unshadow /etc/passwd /etc/shadow"}
+    - {CommandLine: "tar czf /tmp/x.tgz /etc/shadow /etc/passwd"}
+  nomatch:
+    - {CommandLine: "ls -l /etc/shadow"}
+    - {CommandLine: "cat /etc/passwd"}
+    - {CommandLine: "pwck -r /etc/passwd /etc/shadow"}

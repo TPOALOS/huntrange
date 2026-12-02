@@ -1,0 +1,51 @@
+title: Successful SSH login after a brute-force burst
+id: fd82061c-59e1-4b1d-84d5-4cab069dfd4e
+status: test
+description: |
+  The same source address first triggers the SSH brute-force rule and then
+  logs in successfully within ten minutes: a guessed password is the most
+  likely explanation. Treat the account as compromised until proven otherwise.
+references:
+  - https://attack.mitre.org/techniques/T1110/001/
+  - https://attack.mitre.org/techniques/T1078/
+author: detectlite contributors
+date: 2026-11-15
+tags:
+  - attack.credential_access
+  - attack.initial_access
+  - attack.t1110.001
+  - attack.t1078
+sequence:
+  - ssh_brute_force
+  - ssh_accepted_login
+within: 10m
+by: SrcIp
+falsepositives:
+  - A user who forgot their password, retried many times and finally got it right
+level: critical
+tests:
+  match:
+    - - {EventType: ssh_failed_password, SrcIp: 203.0.113.50, User: deploy, timestamp: "2026-11-15T11:00:00Z"}
+      - {EventType: ssh_failed_password, SrcIp: 203.0.113.50, User: deploy, timestamp: "2026-11-15T11:00:02Z"}
+      - {EventType: ssh_failed_password, SrcIp: 203.0.113.50, User: deploy, timestamp: "2026-11-15T11:00:04Z"}
+      - {EventType: ssh_failed_password, SrcIp: 203.0.113.50, User: deploy, timestamp: "2026-11-15T11:00:06Z"}
+      - {EventType: ssh_failed_password, SrcIp: 203.0.113.50, User: deploy, timestamp: "2026-11-15T11:00:08Z"}
+      - {EventType: ssh_failed_password, SrcIp: 203.0.113.50, User: deploy, timestamp: "2026-11-15T11:00:10Z"}
+      - {EventType: ssh_accepted, SrcIp: 203.0.113.50, User: deploy, AuthMethod: password, timestamp: "2026-11-15T11:01:00Z"}
+  nomatch:
+    - - {EventType: ssh_failed_password, SrcIp: 203.0.113.50, User: deploy, timestamp: "2026-11-15T11:00:00Z"}
+      - {EventType: ssh_failed_password, SrcIp: 203.0.113.50, User: deploy, timestamp: "2026-11-15T11:00:02Z"}
+      - {EventType: ssh_failed_password, SrcIp: 203.0.113.50, User: deploy, timestamp: "2026-11-15T11:00:04Z"}
+      - {EventType: ssh_failed_password, SrcIp: 203.0.113.50, User: deploy, timestamp: "2026-11-15T11:00:06Z"}
+      - {EventType: ssh_failed_password, SrcIp: 203.0.113.50, User: deploy, timestamp: "2026-11-15T11:00:08Z"}
+      - {EventType: ssh_failed_password, SrcIp: 203.0.113.50, User: deploy, timestamp: "2026-11-15T11:00:10Z"}
+      - {EventType: ssh_accepted, SrcIp: 198.51.100.7, User: deploy, AuthMethod: publickey, timestamp: "2026-11-15T11:01:00Z"}
+    - - {EventType: ssh_failed_password, SrcIp: 203.0.113.50, User: deploy, timestamp: "2026-11-15T11:00:00Z"}
+      - {EventType: ssh_failed_password, SrcIp: 203.0.113.50, User: deploy, timestamp: "2026-11-15T11:00:02Z"}
+      - {EventType: ssh_failed_password, SrcIp: 203.0.113.50, User: deploy, timestamp: "2026-11-15T11:00:04Z"}
+      - {EventType: ssh_failed_password, SrcIp: 203.0.113.50, User: deploy, timestamp: "2026-11-15T11:00:06Z"}
+      - {EventType: ssh_failed_password, SrcIp: 203.0.113.50, User: deploy, timestamp: "2026-11-15T11:00:08Z"}
+      - {EventType: ssh_failed_password, SrcIp: 203.0.113.50, User: deploy, timestamp: "2026-11-15T11:00:10Z"}
+      - {EventType: ssh_accepted, SrcIp: 203.0.113.50, User: deploy, AuthMethod: password, timestamp: "2026-11-15T11:45:00Z"}
+    - - {EventType: ssh_accepted, SrcIp: 203.0.113.50, User: deploy, AuthMethod: password, timestamp: "2026-11-15T10:59:00Z"}
+      - {EventType: ssh_failed_password, SrcIp: 203.0.113.50, User: deploy, timestamp: "2026-11-15T11:00:00Z"}

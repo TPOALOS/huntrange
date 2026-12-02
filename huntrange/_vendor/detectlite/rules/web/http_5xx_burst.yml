@@ -1,0 +1,50 @@
+title: Burst of HTTP server errors caused by one address
+id: 68ba0589-0e3d-44d7-ae5e-7ec075768624
+status: test
+description: |
+  More than twenty 5xx responses for one client address within a minute.
+  Fuzzers and exploit attempts frequently crash request handlers; a single
+  client causing many server errors deserves a look at its requests.
+references:
+  - https://attack.mitre.org/techniques/T1190/
+author: detectlite contributors
+date: 2026-11-15
+tags:
+  - attack.initial_access
+  - attack.t1190
+logsource:
+  category: webserver
+detection:
+  selection:
+    Status|gte: 500
+  timeframe: 1m
+  condition: selection | count() by SrcIp > 20
+falsepositives:
+  - An application outage seen through a single reverse proxy address
+level: medium
+tests:
+  match:
+    - - {SrcIp: 203.0.113.40, Status: 500}
+      - {SrcIp: 203.0.113.40, Status: 500}
+      - {SrcIp: 203.0.113.40, Status: 500}
+      - {SrcIp: 203.0.113.40, Status: 500}
+      - {SrcIp: 203.0.113.40, Status: 500}
+      - {SrcIp: 203.0.113.40, Status: 500}
+      - {SrcIp: 203.0.113.40, Status: 500}
+      - {SrcIp: 203.0.113.40, Status: 500}
+      - {SrcIp: 203.0.113.40, Status: 500}
+      - {SrcIp: 203.0.113.40, Status: 500}
+      - {SrcIp: 203.0.113.40, Status: 502}
+      - {SrcIp: 203.0.113.40, Status: 502}
+      - {SrcIp: 203.0.113.40, Status: 502}
+      - {SrcIp: 203.0.113.40, Status: 502}
+      - {SrcIp: 203.0.113.40, Status: 502}
+      - {SrcIp: 203.0.113.40, Status: 503}
+      - {SrcIp: 203.0.113.40, Status: 503}
+      - {SrcIp: 203.0.113.40, Status: 503}
+      - {SrcIp: 203.0.113.40, Status: 503}
+      - {SrcIp: 203.0.113.40, Status: 503}
+      - {SrcIp: 203.0.113.40, Status: 504}
+  nomatch:
+    - - {SrcIp: 203.0.113.40, Status: 500}
+      - {SrcIp: 203.0.113.40, Status: 404}

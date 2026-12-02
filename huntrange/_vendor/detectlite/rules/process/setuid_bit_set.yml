@@ -1,0 +1,32 @@
+title: setuid or setgid bit set on a file
+id: cba566bf-17c9-42b6-8452-fa2f899e4a3e
+status: test
+description: |
+  chmod sets the setuid/setgid bit (u+s, g+s, +s or a 2xxx-7xxx octal mode).
+  A setuid copy of a shell or interpreter is a simple root backdoor.
+references:
+  - https://attack.mitre.org/techniques/T1548/001/
+author: detectlite contributors
+date: 2026-11-15
+tags:
+  - attack.privilege_escalation
+  - attack.t1548.001
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection:
+    CommandLine|re: '\bchmod\s+(-[a-zA-Z]+\s+)?([ugoa]*\+[rwxXt]*s|[2-7][0-7]{3}\b)'
+  condition: selection
+falsepositives:
+  - Software installation that legitimately ships setuid helpers
+level: medium
+tests:
+  match:
+    - {CommandLine: "chmod u+s /tmp/.bash"}
+    - {CommandLine: "chmod 4755 /tmp/rootsh"}
+    - {CommandLine: "chmod +s /usr/local/bin/helper"}
+  nomatch:
+    - {CommandLine: "chmod 755 /usr/local/bin/helper"}
+    - {CommandLine: "chmod +x script.sh"}
+    - {CommandLine: "chmod -R 0644 /srv/www"}

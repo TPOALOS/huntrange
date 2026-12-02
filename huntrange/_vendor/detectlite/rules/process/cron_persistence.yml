@@ -1,0 +1,42 @@
+title: Cron job written from the command line
+id: f6095fac-5b8b-4fdf-a8af-0c242f10f70d
+status: test
+description: |
+  A crontab is replaced through a pipe ("... | crontab -") or a file is written
+  into /etc/cron* or /var/spool/cron with a redirect or tee. Scheduled jobs are
+  a classic way to survive reboots.
+references:
+  - https://attack.mitre.org/techniques/T1053/003/
+author: detectlite contributors
+date: 2026-11-15
+tags:
+  - attack.persistence
+  - attack.execution
+  - attack.t1053.003
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection_pipe:
+    CommandLine|re: '\|\s*crontab\s+-(\s|$)'
+  selection_cron_path:
+    CommandLine|contains:
+      - /etc/cron
+      - /var/spool/cron
+  selection_write_redirect:
+    CommandLine|contains: '>'
+  selection_write_tee:
+    CommandLine|contains: 'tee '
+  condition: selection_pipe or (selection_cron_path and 1 of selection_write_*)
+falsepositives:
+  - Installers and configuration management that deploy cron jobs
+level: medium
+tests:
+  match:
+    - {CommandLine: '(crontab -l; echo "*/5 * * * * /tmp/.x") | crontab -'}
+    - {CommandLine: 'echo "* * * * * root /tmp/upd" > /etc/cron.d/upd'}
+    - {CommandLine: "tee /var/spool/cron/crontabs/root"}
+  nomatch:
+    - {CommandLine: "crontab -l"}
+    - {CommandLine: "ls /etc/cron.d"}
+    - {CommandLine: "crontab -e"}

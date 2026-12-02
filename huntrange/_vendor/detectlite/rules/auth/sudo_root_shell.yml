@@ -1,0 +1,45 @@
+title: Interactive root shell through sudo
+id: f2f953b9-396f-4687-b5ed-6cd62b0d5fa0
+status: test
+description: |
+  sudo was used to start an interactive shell (or su) as root instead of
+  running a specific command. Root shells bypass per-command sudo logging.
+references:
+  - https://attack.mitre.org/techniques/T1548/003/
+author: detectlite contributors
+date: 2026-11-15
+tags:
+  - attack.privilege_escalation
+  - attack.t1548.003
+logsource:
+  product: linux
+  service: auth
+detection:
+  selection:
+    EventType: sudo_command
+    TargetUser: root
+    CommandLine|endswith:
+      - /bash
+      - /sh
+      - /zsh
+      - /dash
+      - /ksh
+      - /fish
+      - /su
+      - /su -
+      - /su root
+      - /su - root
+      - /bash -i
+      - /sh -i
+  condition: selection
+falsepositives:
+  - Administrators who habitually work in a root shell
+level: medium
+tests:
+  match:
+    - {EventType: sudo_command, User: alice, TargetUser: root, CommandLine: /bin/bash}
+    - {EventType: sudo_command, User: alice, TargetUser: root, CommandLine: /usr/bin/su -}
+  nomatch:
+    - {EventType: sudo_command, User: alice, TargetUser: root, CommandLine: /usr/bin/apt update}
+    - {EventType: sudo_command, User: alice, TargetUser: postgres, CommandLine: /bin/bash}
+    - {EventType: sudo_command, User: alice, TargetUser: root, CommandLine: /usr/bin/bash /opt/backup/run.sh}

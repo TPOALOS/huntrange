@@ -1,0 +1,31 @@
+title: sudo authentication failure or user not in sudoers
+id: a2199298-57e5-4d57-b5bb-c218a640e065
+status: test
+description: |
+  A user typed the wrong sudo password or is not allowed to use sudo at all.
+  Repeated failures on an account can mean someone is guessing its password or
+  probing for privilege escalation from a compromised low-privilege account.
+author: detectlite contributors
+date: 2026-11-15
+tags:
+  - attack.privilege_escalation
+  - attack.t1548.003
+logsource:
+  product: linux
+  service: auth
+detection:
+  selection:
+    EventType:
+      - sudo_auth_failure
+      - sudo_not_in_sudoers
+      - sudo_command_denied
+  condition: selection
+falsepositives:
+  - Ordinary typos of the sudo password
+level: medium
+tests:
+  match:
+    - {EventType: sudo_not_in_sudoers, User: www-data, TargetUser: root, CommandLine: /bin/bash}
+    - {EventType: sudo_auth_failure, User: alice}
+  nomatch:
+    - {EventType: sudo_command, User: alice, TargetUser: root, CommandLine: /usr/bin/systemctl restart nginx}

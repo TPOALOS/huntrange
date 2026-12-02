@@ -1,0 +1,41 @@
+title: User added to a privileged group
+id: 822865dc-83dd-4b6e-b7f7-ffdcee8a83a0
+status: test
+description: |
+  An account was added to sudo, wheel, admin or root, either seen in usermod /
+  gpasswd log lines or in the command line. This grants administrator rights.
+references:
+  - https://attack.mitre.org/techniques/T1098/
+author: detectlite contributors
+date: 2026-11-15
+tags:
+  - attack.persistence
+  - attack.privilege_escalation
+  - attack.t1098
+logsource:
+  product: linux
+detection:
+  selection_log:
+    EventType: user_group_added
+    Group:
+      - sudo
+      - wheel
+      - admin
+      - root
+  selection_usermod:
+    CommandLine|re: '\busermod\s.*-[a-zA-Z]*G\s*\S*\b(sudo|wheel|admin|root)\b'
+  selection_gpasswd:
+    CommandLine|re: '\bgpasswd\s+-a\s+\S+\s+(sudo|wheel|admin|root)\b'
+  condition: 1 of selection_*
+falsepositives:
+  - Planned administrator onboarding
+level: high
+tests:
+  match:
+    - {EventType: user_group_added, TargetUser: eve, Group: sudo}
+    - {CommandLine: "usermod -aG sudo eve"}
+    - {CommandLine: "gpasswd -a eve wheel"}
+  nomatch:
+    - {EventType: user_group_added, TargetUser: eve, Group: docker}
+    - {CommandLine: "usermod -aG audio eve"}
+    - {CommandLine: "groups eve"}

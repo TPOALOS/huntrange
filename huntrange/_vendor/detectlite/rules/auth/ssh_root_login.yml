@@ -1,0 +1,33 @@
+title: Direct root login over SSH
+id: c8b973d0-6829-4ad9-91f5-2782b65e74c4
+status: test
+description: |
+  A successful SSH login as root. Most hardening baselines disable
+  PermitRootLogin; a root login means the policy is off or was changed, and it
+  removes per-person accountability.
+references:
+  - https://attack.mitre.org/techniques/T1078/003/
+author: detectlite contributors
+date: 2026-11-15
+tags:
+  - attack.initial_access
+  - attack.lateral_movement
+  - attack.t1078.003
+  - attack.t1021.004
+logsource:
+  product: linux
+  service: auth
+detection:
+  selection:
+    EventType: ssh_accepted
+    User: root
+  condition: selection
+falsepositives:
+  - Break-glass access or automation that still logs in as root by design
+level: high
+tests:
+  match:
+    - {EventType: ssh_accepted, User: root, SrcIp: 203.0.113.77, AuthMethod: password}
+  nomatch:
+    - {EventType: ssh_accepted, User: alice, SrcIp: 198.51.100.7, AuthMethod: publickey}
+    - {EventType: ssh_failed_password, User: root, SrcIp: 203.0.113.77}

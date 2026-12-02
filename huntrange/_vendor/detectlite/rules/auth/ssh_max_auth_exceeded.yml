@@ -1,0 +1,26 @@
+title: SSH maximum authentication attempts exceeded
+id: 5a3e3fac-ac61-4115-8f01-4f646f29c817
+status: test
+description: |
+  sshd closed a connection because the client used up MaxAuthTries in a
+  single session, a common side effect of automated password guessing.
+author: detectlite contributors
+date: 2026-11-15
+tags:
+  - attack.credential_access
+  - attack.t1110.001
+logsource:
+  product: linux
+  service: auth
+detection:
+  selection:
+    EventType: ssh_max_auth_exceeded
+  condition: selection
+falsepositives:
+  - Clients with many keys loaded in an agent that offer them all before the right one
+level: medium
+tests:
+  match:
+    - {EventType: ssh_max_auth_exceeded, User: root, SrcIp: 203.0.113.12, SrcPort: 40022}
+  nomatch:
+    - {EventType: ssh_failed_password, User: root, SrcIp: 203.0.113.12}

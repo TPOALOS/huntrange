@@ -1,0 +1,37 @@
+title: Cross-site scripting pattern in a web request
+id: eb18f076-2851-462d-b7cf-382c1648b315
+status: test
+description: |
+  The decoded request contains script tags, javascript: URLs, inline event
+  handlers or cookie access typical of reflected XSS probes.
+references:
+  - https://attack.mitre.org/techniques/T1189/
+author: detectlite contributors
+date: 2026-11-15
+tags:
+  - attack.initial_access
+  - attack.t1189
+logsource:
+  category: webserver
+detection:
+  selection:
+    PathDecoded|contains:
+      - '<script'
+      - 'javascript:'
+      - 'onerror='
+      - 'onload='
+      - '<svg'
+      - '<iframe'
+      - 'document.cookie'
+      - 'alert('
+      - 'String.fromCharCode'
+  condition: selection
+falsepositives:
+  - Applications that pass HTML fragments in query strings
+level: medium
+tests:
+  match:
+    - {SrcIp: 203.0.113.36, PathDecoded: "/search?q=<script>alert(1)</script>"}
+    - {SrcIp: 203.0.113.36, PathDecoded: "/p?x=<img src=x onerror=alert(document.cookie)>"}
+  nomatch:
+    - {SrcIp: 198.51.100.30, PathDecoded: "/search?q=javascript+tutorial"}

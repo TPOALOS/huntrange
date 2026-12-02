@@ -1,0 +1,62 @@
+title: Burst of HTTP client errors from one address
+id: b85f58e9-1aa2-422f-9429-0ca4c1ff282d
+status: test
+description: |
+  More than thirty 4xx responses for one client address within a minute.
+  Directory brute-forcing and vulnerability scanners produce long runs of 404
+  and 403 responses.
+references:
+  - https://attack.mitre.org/techniques/T1595/003/
+author: detectlite contributors
+date: 2026-11-15
+tags:
+  - attack.reconnaissance
+  - attack.t1595.003
+logsource:
+  category: webserver
+detection:
+  selection:
+    Status|gte: 400
+    Status|lt: 500
+  timeframe: 1m
+  condition: selection | count() by SrcIp > 30
+falsepositives:
+  - A broken page that references many missing assets, loaded by one busy client or proxy
+level: medium
+tests:
+  match:
+    - - {SrcIp: 203.0.113.39, Status: 404}
+      - {SrcIp: 203.0.113.39, Status: 404}
+      - {SrcIp: 203.0.113.39, Status: 404}
+      - {SrcIp: 203.0.113.39, Status: 404}
+      - {SrcIp: 203.0.113.39, Status: 404}
+      - {SrcIp: 203.0.113.39, Status: 404}
+      - {SrcIp: 203.0.113.39, Status: 404}
+      - {SrcIp: 203.0.113.39, Status: 404}
+      - {SrcIp: 203.0.113.39, Status: 404}
+      - {SrcIp: 203.0.113.39, Status: 404}
+      - {SrcIp: 203.0.113.39, Status: 403}
+      - {SrcIp: 203.0.113.39, Status: 403}
+      - {SrcIp: 203.0.113.39, Status: 403}
+      - {SrcIp: 203.0.113.39, Status: 403}
+      - {SrcIp: 203.0.113.39, Status: 403}
+      - {SrcIp: 203.0.113.39, Status: 403}
+      - {SrcIp: 203.0.113.39, Status: 403}
+      - {SrcIp: 203.0.113.39, Status: 403}
+      - {SrcIp: 203.0.113.39, Status: 403}
+      - {SrcIp: 203.0.113.39, Status: 403}
+      - {SrcIp: 203.0.113.39, Status: 401}
+      - {SrcIp: 203.0.113.39, Status: 401}
+      - {SrcIp: 203.0.113.39, Status: 401}
+      - {SrcIp: 203.0.113.39, Status: 401}
+      - {SrcIp: 203.0.113.39, Status: 401}
+      - {SrcIp: 203.0.113.39, Status: 401}
+      - {SrcIp: 203.0.113.39, Status: 401}
+      - {SrcIp: 203.0.113.39, Status: 401}
+      - {SrcIp: 203.0.113.39, Status: 401}
+      - {SrcIp: 203.0.113.39, Status: 401}
+      - {SrcIp: 203.0.113.39, Status: "404"}
+  nomatch:
+    - - {SrcIp: 203.0.113.39, Status: 404}
+      - {SrcIp: 203.0.113.39, Status: 200}
+      - {SrcIp: 203.0.113.39, Status: 500}

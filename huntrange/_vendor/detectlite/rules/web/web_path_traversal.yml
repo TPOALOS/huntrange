@@ -1,0 +1,40 @@
+title: Path traversal attempt in a web request
+id: f747ebdb-271f-4939-b945-fbd4df6a1027
+status: test
+description: |
+  The request path climbs directories with ../ or ..\ (also when
+  percent-encoded or double-encoded), trying to read files outside the web
+  root.
+references:
+  - https://attack.mitre.org/techniques/T1190/
+author: detectlite contributors
+date: 2026-11-15
+tags:
+  - attack.initial_access
+  - attack.t1190
+logsource:
+  category: webserver
+detection:
+  selection_decoded:
+    PathDecoded|contains:
+      - '../'
+      - '..\'
+      - '/..;/'
+  selection_encoded:
+    Path|contains:
+      - '%2e%2e'
+      - '..%2f'
+      - '..%5c'
+      - '%252e%252e'
+      - '%c0%ae'
+  condition: 1 of selection_*
+falsepositives:
+  - Badly written clients that do not normalise relative links
+level: high
+tests:
+  match:
+    - {SrcIp: 203.0.113.33, Path: "/download?file=../../../../etc/hosts", PathDecoded: "/download?file=../../../../etc/hosts"}
+    - {SrcIp: 203.0.113.33, Path: "/static/%2e%2e/%2e%2e/etc/hosts", PathDecoded: "/static/../../etc/hosts"}
+  nomatch:
+    - {SrcIp: 198.51.100.30, Path: "/static/app.js", PathDecoded: "/static/app.js"}
+    - {SrcIp: 198.51.100.30, Path: "/docs/v1.2/index.html", PathDecoded: "/docs/v1.2/index.html"}

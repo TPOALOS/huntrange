@@ -1,0 +1,43 @@
+title: WordPress login brute force
+id: e21a1b16-2f66-47e3-9701-6210da00fcf4
+status: test
+description: |
+  More than ten POST requests to wp-login.php or xmlrpc.php from one address
+  within five minutes: automated password guessing against WordPress.
+references:
+  - https://attack.mitre.org/techniques/T1110/001/
+author: detectlite contributors
+date: 2026-11-15
+tags:
+  - attack.credential_access
+  - attack.t1110.001
+logsource:
+  category: webserver
+detection:
+  selection:
+    Method: POST
+    UriPath|endswith:
+      - /wp-login.php
+      - /xmlrpc.php
+  timeframe: 5m
+  condition: selection | count() by SrcIp > 10
+falsepositives:
+  - Mobile apps or Jetpack-style integrations that use xmlrpc.php heavily
+level: high
+tests:
+  match:
+    - - {SrcIp: 203.0.113.38, Method: POST, UriPath: /wp-login.php}
+      - {SrcIp: 203.0.113.38, Method: POST, UriPath: /wp-login.php}
+      - {SrcIp: 203.0.113.38, Method: POST, UriPath: /wp-login.php}
+      - {SrcIp: 203.0.113.38, Method: POST, UriPath: /wp-login.php}
+      - {SrcIp: 203.0.113.38, Method: POST, UriPath: /wp-login.php}
+      - {SrcIp: 203.0.113.38, Method: POST, UriPath: /wp-login.php}
+      - {SrcIp: 203.0.113.38, Method: POST, UriPath: /xmlrpc.php}
+      - {SrcIp: 203.0.113.38, Method: POST, UriPath: /xmlrpc.php}
+      - {SrcIp: 203.0.113.38, Method: POST, UriPath: /xmlrpc.php}
+      - {SrcIp: 203.0.113.38, Method: POST, UriPath: /xmlrpc.php}
+      - {SrcIp: 203.0.113.38, Method: POST, UriPath: /xmlrpc.php}
+  nomatch:
+    - - {SrcIp: 203.0.113.38, Method: GET, UriPath: /wp-login.php}
+      - {SrcIp: 203.0.113.38, Method: POST, UriPath: /wp-login.php}
+      - {SrcIp: 203.0.113.38, Method: POST, UriPath: /wp-login.php}

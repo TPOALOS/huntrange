@@ -1,0 +1,36 @@
+title: Base64-decoded content piped into a shell
+id: b6608e79-230d-4db5-8fb5-d0407049092c
+status: test
+description: |
+  base64 -d output is piped into a shell, or decoded inside a command
+  substitution that a shell runs. Encoding hides the real command from casual
+  review and from simple string matching.
+references:
+  - https://attack.mitre.org/techniques/T1140/
+author: detectlite contributors
+date: 2026-11-15
+tags:
+  - attack.defense_evasion
+  - attack.execution
+  - attack.t1140
+  - attack.t1027
+  - attack.t1059.004
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection_pipe:
+    CommandLine|re: '\bbase64\s+(-d|--decode|-D)\b[^|]*\|\s*(sudo\s+)?(ba|z|da|k)?sh\b'
+  selection_subst:
+    CommandLine|re: '\b(ba|z|da|k)?sh\s+-c\s+["'']?\$\([^)]*\bbase64\s+(-d|--decode|-D)\b'
+  condition: 1 of selection_*
+falsepositives:
+  - Rare; some installers ship encoded payloads this way
+level: high
+tests:
+  match:
+    - {CommandLine: "echo Y3VybCBleGFtcGxlLmNvbQ== | base64 -d | sh"}
+    - {CommandLine: 'bash -c "$(echo aWQ= | base64 --decode)"'}
+  nomatch:
+    - {CommandLine: "base64 -d backup.b64 > backup.tar"}
+    - {CommandLine: "echo aGk= | base64 -d"}

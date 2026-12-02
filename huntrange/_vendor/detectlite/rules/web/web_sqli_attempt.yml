@@ -1,0 +1,40 @@
+title: SQL injection pattern in a web request
+id: 68e3b074-f5d2-4e18-b972-bb1c42d66d12
+status: test
+description: |
+  The decoded request contains classic SQL injection probes: UNION SELECT,
+  tautologies such as ' OR 1=1, time-based payloads (SLEEP, BENCHMARK,
+  WAITFOR DELAY), stacked DROP TABLE or information_schema access.
+references:
+  - https://attack.mitre.org/techniques/T1190/
+author: detectlite contributors
+date: 2026-11-15
+tags:
+  - attack.initial_access
+  - attack.t1190
+logsource:
+  category: webserver
+detection:
+  selection:
+    PathDecoded|re|i:
+      - '\bunion[\s+]+(all[\s+]+)?select\b'
+      - '[''"][\s+]*or[\s+]+[''"]?\d+[''"]?[\s+]*=[\s+]*[''"]?\d'
+      - '\bor[\s+]+1[\s+]*=[\s+]*1\b'
+      - '\bsleep[\s+]*\([\s+]*\d+[\s+]*\)'
+      - '\bbenchmark[\s+]*\('
+      - '\bwaitfor[\s+]+delay\b'
+      - ';[\s+]*drop[\s+]+table\b'
+      - '\binformation_schema\b'
+      - '\b(extractvalue|updatexml|load_file)[\s+]*\('
+  condition: selection
+falsepositives:
+  - Search boxes where users type SQL, e.g. on developer documentation sites
+level: high
+tests:
+  match:
+    - {SrcIp: 203.0.113.35, PathDecoded: "/item?id=1 UNION SELECT username,password FROM users"}
+    - {SrcIp: 203.0.113.35, PathDecoded: "/login?user=admin' OR '1'='1"}
+    - {SrcIp: 203.0.113.35, PathDecoded: "/item?id=1+AND+SLEEP(5)"}
+  nomatch:
+    - {SrcIp: 198.51.100.30, PathDecoded: "/search?q=union+station+opening+hours"}
+    - {SrcIp: 198.51.100.30, PathDecoded: "/blog/selecting-a-good-password"}

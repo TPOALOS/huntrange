@@ -1,0 +1,47 @@
+title: Web shell access pattern
+id: f5caba05-0a1e-4cf1-a233-bc461e4e8cfe
+status: test
+description: |
+  A request for a well-known web shell file name, or a script request whose
+  query starts with a command parameter (cmd=, exec=, command=).
+references:
+  - https://attack.mitre.org/techniques/T1505/003/
+author: detectlite contributors
+date: 2026-11-15
+tags:
+  - attack.persistence
+  - attack.t1505.003
+logsource:
+  category: webserver
+detection:
+  selection_names:
+    UriPath|endswith:
+      - /shell.php
+      - /cmd.php
+      - /c99.php
+      - /r57.php
+      - /wso.php
+      - /b374k.php
+      - /webshell.php
+      - /cmd.jsp
+      - /cmd.aspx
+  selection_params:
+    UriPath|endswith:
+      - .php
+      - .jsp
+      - .jspx
+      - .aspx
+      - .asp
+      - .cgi
+    Query|re|i: '(^|&)(cmd|exec|command|execute)='
+  condition: 1 of selection_*
+falsepositives:
+  - Legitimate applications that use a parameter literally called cmd
+level: high
+tests:
+  match:
+    - {SrcIp: 203.0.113.41, UriPath: /uploads/shell.php, Query: ""}
+    - {SrcIp: 203.0.113.41, UriPath: /images/logo.php, Query: "cmd=id"}
+  nomatch:
+    - {SrcIp: 198.51.100.30, UriPath: /index.php, Query: "page=home"}
+    - {SrcIp: 198.51.100.30, UriPath: /api/run, Query: "cmd=status"}

@@ -1,0 +1,49 @@
+title: Probe for sensitive files on a web server
+id: b14a8ec9-32cf-43dc-8e8a-9720221918d0
+status: test
+description: |
+  Requests for files that should never be served: .env, .git metadata, cloud
+  credentials, .htpasswd, editor backups of configuration, database dumps,
+  phpinfo and server-status pages. Wordlist scanners request these on every
+  site they find.
+references:
+  - https://attack.mitre.org/techniques/T1595/003/
+author: detectlite contributors
+date: 2026-11-15
+tags:
+  - attack.reconnaissance
+  - attack.t1595.003
+logsource:
+  category: webserver
+detection:
+  selection:
+    UriPath|endswith:
+      - /.env
+      - /.env.bak
+      - /.git/config
+      - /.git/HEAD
+      - /.aws/credentials
+      - /.htpasswd
+      - /.htaccess
+      - /wp-config.php.bak
+      - /wp-config.php~
+      - /config.php.bak
+      - /.DS_Store
+      - /server-status
+      - /phpinfo.php
+      - /.svn/entries
+      - /backup.sql
+      - /dump.sql
+      - /.npmrc
+      - /.ssh/id_rsa
+  condition: selection
+falsepositives:
+  - Your own monitoring checking that these paths are blocked
+level: medium
+tests:
+  match:
+    - {SrcIp: 203.0.113.37, UriPath: /.env, Status: 404}
+    - {SrcIp: 203.0.113.37, UriPath: /.git/config, Status: 403}
+  nomatch:
+    - {SrcIp: 198.51.100.30, UriPath: /environment.html, Status: 200}
+    - {SrcIp: 198.51.100.30, UriPath: /index.html, Status: 200}

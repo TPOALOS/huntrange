@@ -1,0 +1,52 @@
+title: SSH brute force from a single source
+id: bfc1e7c1-1239-41b1-94f6-bd6985ea3882
+name: ssh_brute_force
+status: test
+description: |
+  More than five failed SSH password attempts from one source address within
+  five minutes. Typical of password-guessing tools aimed at an exposed sshd.
+references:
+  - https://attack.mitre.org/techniques/T1110/001/
+author: detectlite contributors
+date: 2026-11-15
+tags:
+  - attack.credential_access
+  - attack.t1110.001
+logsource:
+  product: linux
+  service: auth
+detection:
+  selection:
+    EventType: ssh_failed_password
+  timeframe: 5m
+  condition: selection | count() by SrcIp > 5
+falsepositives:
+  - A person or script retrying a mistyped password many times
+  - Monitoring or backup jobs using stale credentials
+level: high
+tests:
+  match:
+    - - {EventType: ssh_failed_password, SrcIp: 203.0.113.5, User: root, timestamp: "2026-11-15T10:00:01Z"}
+      - {EventType: ssh_failed_password, SrcIp: 203.0.113.5, User: root, timestamp: "2026-11-15T10:00:03Z"}
+      - {EventType: ssh_failed_password, SrcIp: 203.0.113.5, User: admin, timestamp: "2026-11-15T10:00:05Z"}
+      - {EventType: ssh_failed_password, SrcIp: 203.0.113.5, User: admin, timestamp: "2026-11-15T10:00:07Z"}
+      - {EventType: ssh_failed_password, SrcIp: 203.0.113.5, User: root, timestamp: "2026-11-15T10:00:09Z"}
+      - {EventType: ssh_failed_password, SrcIp: 203.0.113.5, User: root, timestamp: "2026-11-15T10:00:11Z"}
+  nomatch:
+    - - {EventType: ssh_failed_password, SrcIp: 203.0.113.5, User: root, timestamp: "2026-11-15T10:00:01Z"}
+      - {EventType: ssh_failed_password, SrcIp: 203.0.113.5, User: root, timestamp: "2026-11-15T10:00:03Z"}
+      - {EventType: ssh_failed_password, SrcIp: 203.0.113.5, User: root, timestamp: "2026-11-15T10:00:05Z"}
+      - {EventType: ssh_failed_password, SrcIp: 203.0.113.5, User: root, timestamp: "2026-11-15T10:00:07Z"}
+      - {EventType: ssh_failed_password, SrcIp: 203.0.113.5, User: root, timestamp: "2026-11-15T10:00:09Z"}
+    - - {EventType: ssh_failed_password, SrcIp: 203.0.113.5, User: root, timestamp: "2026-11-15T10:00:00Z"}
+      - {EventType: ssh_failed_password, SrcIp: 203.0.113.5, User: root, timestamp: "2026-11-15T10:02:00Z"}
+      - {EventType: ssh_failed_password, SrcIp: 203.0.113.5, User: root, timestamp: "2026-11-15T10:04:00Z"}
+      - {EventType: ssh_failed_password, SrcIp: 203.0.113.5, User: root, timestamp: "2026-11-15T10:06:00Z"}
+      - {EventType: ssh_failed_password, SrcIp: 203.0.113.5, User: root, timestamp: "2026-11-15T10:08:00Z"}
+      - {EventType: ssh_failed_password, SrcIp: 203.0.113.5, User: root, timestamp: "2026-11-15T10:10:00Z"}
+    - - {EventType: ssh_failed_password, SrcIp: 203.0.113.5, User: root}
+      - {EventType: ssh_failed_password, SrcIp: 203.0.113.6, User: root}
+      - {EventType: ssh_failed_password, SrcIp: 203.0.113.7, User: root}
+      - {EventType: ssh_failed_password, SrcIp: 203.0.113.8, User: root}
+      - {EventType: ssh_failed_password, SrcIp: 203.0.113.9, User: root}
+      - {EventType: ssh_failed_password, SrcIp: 203.0.113.10, User: root}

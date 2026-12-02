@@ -1,0 +1,36 @@
+title: SSH user-name enumeration with invalid users
+id: c1502af4-8a57-461d-b452-2cb5afa01ff7
+status: test
+description: |
+  More than four login attempts for user names that do not exist on the host,
+  from one source address within five minutes. Scanners walk lists such as
+  admin, oracle, test and ubuntu to find accounts worth guessing.
+references:
+  - https://attack.mitre.org/techniques/T1110/001/
+author: detectlite contributors
+date: 2026-11-15
+tags:
+  - attack.credential_access
+  - attack.t1110.001
+logsource:
+  product: linux
+  service: auth
+detection:
+  selection:
+    EventType: ssh_invalid_user
+  timeframe: 5m
+  condition: selection | count() by SrcIp > 4
+falsepositives:
+  - A misconfigured client trying an account that was removed
+level: medium
+tests:
+  match:
+    - - {EventType: ssh_invalid_user, User: admin, SrcIp: 203.0.113.9}
+      - {EventType: ssh_invalid_user, User: oracle, SrcIp: 203.0.113.9}
+      - {EventType: ssh_invalid_user, User: test, SrcIp: 203.0.113.9}
+      - {EventType: ssh_invalid_user, User: ubuntu, SrcIp: 203.0.113.9}
+      - {EventType: ssh_invalid_user, User: pi, SrcIp: 203.0.113.9}
+  nomatch:
+    - - {EventType: ssh_invalid_user, User: admin, SrcIp: 203.0.113.9}
+      - {EventType: ssh_invalid_user, User: oracle, SrcIp: 203.0.113.9}
+      - {EventType: ssh_failed_password, User: root, SrcIp: 203.0.113.9}

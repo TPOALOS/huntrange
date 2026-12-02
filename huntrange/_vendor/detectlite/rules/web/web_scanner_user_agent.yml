@@ -1,0 +1,48 @@
+title: Web vulnerability scanner user agent
+id: 0d16d108-f57b-436c-a898-241e8b57da1c
+status: test
+description: |
+  The User-Agent header names a well-known scanning or brute-forcing tool.
+  Real attackers often change the header, so absence of this alert means
+  little; presence means someone is scanning you without hiding it.
+references:
+  - https://attack.mitre.org/techniques/T1595/002/
+author: detectlite contributors
+date: 2026-11-15
+tags:
+  - attack.reconnaissance
+  - attack.t1595.002
+logsource:
+  category: webserver
+detection:
+  selection:
+    UserAgent|contains:
+      - sqlmap
+      - nikto
+      - Nmap Scripting Engine
+      - masscan
+      - zgrab
+      - nuclei
+      - wpscan
+      - gobuster
+      - dirbuster
+      - feroxbuster
+      - ffuf
+      - wfuzz
+      - acunetix
+      - netsparker
+      - openvas
+      - whatweb
+      - jaeles
+      - hydra
+      - zmeu
+  condition: selection
+falsepositives:
+  - Your own authorised scans
+level: medium
+tests:
+  match:
+    - {SrcIp: 203.0.113.21, UserAgent: "sqlmap/1.8#stable (https://sqlmap.org)", Path: "/item?id=1"}
+    - {SrcIp: 203.0.113.21, UserAgent: "Mozilla/5.0 (compatible; Nmap Scripting Engine; https://nmap.org/book/nse.html)"}
+  nomatch:
+    - {SrcIp: 198.51.100.30, UserAgent: "Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0"}

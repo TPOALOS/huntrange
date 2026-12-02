@@ -1,0 +1,42 @@
+title: Security or audit tooling stopped or disabled
+id: 4e2255a3-646b-4752-a83c-2f0b02a322da
+status: test
+description: |
+  auditd, AppArmor, SELinux enforcement, Falco, osquery, Wazuh, fail2ban or
+  the system logger is stopped, disabled or masked. Attackers blind defenders
+  before acting.
+references:
+  - https://attack.mitre.org/techniques/T1562/001/
+author: detectlite contributors
+date: 2026-11-15
+tags:
+  - attack.defense_evasion
+  - attack.t1562.001
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection_systemctl:
+    CommandLine|re: '\bsystemctl\s+(stop|disable|mask|kill)\s+(--now\s+)?(auditd|apparmor|falco|osqueryd|wazuh-agent|ossec|clamav-daemon|rsyslog|syslog-ng|systemd-journald|fail2ban)\b'
+  selection_service:
+    CommandLine|re: '\bservice\s+(auditd|apparmor|falco|osqueryd|wazuh-agent|rsyslog|syslog-ng|fail2ban)\s+stop\b'
+  selection_misc:
+    CommandLine|contains:
+      - setenforce 0
+      - auditctl -e 0
+      - auditctl -D
+      - aa-teardown
+  condition: 1 of selection_*
+falsepositives:
+  - Planned maintenance of the security agent itself
+level: high
+tests:
+  match:
+    - {CommandLine: "systemctl stop auditd"}
+    - {CommandLine: "systemctl disable --now falco"}
+    - {CommandLine: "service rsyslog stop"}
+    - {CommandLine: "setenforce 0"}
+  nomatch:
+    - {CommandLine: "systemctl status auditd"}
+    - {CommandLine: "systemctl restart rsyslog"}
+    - {CommandLine: "setenforce 1"}

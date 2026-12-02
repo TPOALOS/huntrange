@@ -1,0 +1,30 @@
+title: Network scanner run on the host
+id: ea1055eb-124b-43ab-b698-3e4cad4629d7
+status: test
+description: |
+  nmap, masscan, zmap or rustscan is run. On a server that is not a scanning
+  host this usually means someone is mapping the internal network.
+references:
+  - https://attack.mitre.org/techniques/T1046/
+author: detectlite contributors
+date: 2026-11-15
+tags:
+  - attack.discovery
+  - attack.t1046
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection:
+    CommandLine|re: '(^|[\s/;&|])(nmap|masscan|zmap|rustscan)\s'
+  condition: selection
+falsepositives:
+  - Authorised vulnerability scanning and network troubleshooting
+level: low
+tests:
+  match:
+    - {CommandLine: "nmap -sS -p- 10.0.0.0/24"}
+    - {CommandLine: "/usr/bin/masscan 10.0.0.0/8 -p22"}
+  nomatch:
+    - {CommandLine: "man nmap"}
+    - {CommandLine: "apt install nmap-common"}

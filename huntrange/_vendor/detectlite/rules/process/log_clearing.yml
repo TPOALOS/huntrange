@@ -1,0 +1,44 @@
+title: System logs cleared or deleted
+id: 8e4cd570-2857-4281-9695-acc099861ddb
+status: test
+description: |
+  Files under /var/log are truncated, overwritten, shredded or deleted from the
+  command line. Intruders clear auth.log, wtmp and friends to hide their
+  tracks. Appending (>>) is not flagged.
+references:
+  - https://attack.mitre.org/techniques/T1070/002/
+author: detectlite contributors
+date: 2026-11-15
+tags:
+  - attack.defense_evasion
+  - attack.t1070.002
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection_clear:
+    CommandLine|contains:
+      - '> /var/log/'
+      - '>/var/log/'
+      - 'truncate -s 0 /var/log/'
+      - 'truncate -s0 /var/log/'
+      - 'shred /var/log/'
+      - 'shred -u /var/log/'
+      - 'shred -zu /var/log/'
+      - 'rm -rf /var/log'
+      - 'rm -f /var/log/'
+      - 'rm -r /var/log'
+  filter_append:
+    CommandLine|contains: '>> /var/log/'
+  condition: selection_clear and not filter_append
+falsepositives:
+  - Manual clean-up of a full disk by an administrator
+level: high
+tests:
+  match:
+    - {CommandLine: "cat /dev/null > /var/log/auth.log"}
+    - {CommandLine: "truncate -s 0 /var/log/wtmp"}
+    - {CommandLine: "rm -rf /var/log/*"}
+  nomatch:
+    - {CommandLine: "echo deployed >> /var/log/deploy.log"}
+    - {CommandLine: "tail -n 50 /var/log/syslog"}

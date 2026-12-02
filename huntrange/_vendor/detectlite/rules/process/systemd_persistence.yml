@@ -1,0 +1,38 @@
+title: systemd unit written from the command line
+id: 922a92a3-444c-4de8-a5f0-543ec101c823
+status: test
+description: |
+  A file is written into a systemd unit directory (system or per-user) with a
+  redirect, tee, cp, mv, ln or install. A new service unit is a durable way to
+  run code at boot or login.
+references:
+  - https://attack.mitre.org/techniques/T1543/002/
+author: detectlite contributors
+date: 2026-11-15
+tags:
+  - attack.persistence
+  - attack.t1543.002
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection_path:
+    CommandLine|contains:
+      - /etc/systemd/system/
+      - /lib/systemd/system/
+      - .config/systemd/user/
+  selection_write_redirect:
+    CommandLine|contains: '>'
+  selection_write_tool:
+    CommandLine|re: '(^|[\s/;&|])(tee|cp|mv|ln|install)\s'
+  condition: selection_path and 1 of selection_write_*
+falsepositives:
+  - Package installation and configuration management deploying services
+level: medium
+tests:
+  match:
+    - {CommandLine: "cp /tmp/updater.service /etc/systemd/system/updater.service"}
+    - {CommandLine: 'printf "[Service]\nExecStart=/tmp/x\n" > ~/.config/systemd/user/x.service'}
+  nomatch:
+    - {CommandLine: "systemctl status nginx"}
+    - {CommandLine: "cat /etc/systemd/system/nginx.service"}

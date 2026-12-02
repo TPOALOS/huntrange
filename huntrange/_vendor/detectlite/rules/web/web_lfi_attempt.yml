@@ -1,0 +1,42 @@
+title: Local file inclusion or wrapper abuse in a web request
+id: 34897622-787b-406e-97f5-fbcfbe57f9d0
+status: test
+description: |
+  The request asks for well-known local files (/etc/passwd, /proc/self/environ,
+  win.ini) or uses PHP stream wrappers (php://filter, php://input, expect://,
+  phar://, data://) that turn file inclusion bugs into code execution.
+references:
+  - https://attack.mitre.org/techniques/T1190/
+author: detectlite contributors
+date: 2026-11-15
+tags:
+  - attack.initial_access
+  - attack.t1190
+logsource:
+  category: webserver
+detection:
+  selection:
+    PathDecoded|contains:
+      - /etc/passwd
+      - /etc/shadow
+      - /proc/self/environ
+      - /proc/self/cmdline
+      - 'php://filter'
+      - 'php://input'
+      - 'expect://'
+      - 'data://text'
+      - 'phar://'
+      - 'zip://'
+      - 'file:///'
+      - win.ini
+      - boot.ini
+  condition: selection
+falsepositives:
+  - Security documentation sites that legitimately link to these strings
+level: high
+tests:
+  match:
+    - {SrcIp: 203.0.113.34, Path: "/index.php?page=/etc/passwd", PathDecoded: "/index.php?page=/etc/passwd"}
+    - {SrcIp: 203.0.113.34, Path: "/index.php?p=php%3A%2F%2Ffilter%2Fconvert.base64-encode%2Fresource%3Dindex", PathDecoded: "/index.php?p=php://filter/convert.base64-encode/resource=index"}
+  nomatch:
+    - {SrcIp: 198.51.100.30, Path: "/index.php?page=about", PathDecoded: "/index.php?page=about"}

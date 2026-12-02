@@ -1,0 +1,33 @@
+title: Program executed from a world-writable directory
+id: 4e36329b-a239-44b1-9b71-a2bf3bd1e732
+status: test
+description: |
+  A process image or command starts in /tmp, /dev/shm or /var/tmp. Dropped
+  tooling is very often run from these directories because any user can write
+  there.
+author: detectlite contributors
+date: 2026-11-15
+tags:
+  - attack.execution
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection_image:
+    Image|startswith:
+      - /tmp/
+      - /dev/shm/
+      - /var/tmp/
+  selection_cmd:
+    CommandLine|re: '^\s*(/tmp|/dev/shm|/var/tmp)/\S+'
+  condition: 1 of selection_*
+falsepositives:
+  - Installers and build systems that unpack and run helpers in /tmp
+level: medium
+tests:
+  match:
+    - {Image: /tmp/.x/kworker, CommandLine: /tmp/.x/kworker -c 203.0.113.70}
+    - {CommandLine: "/dev/shm/miner --donate 0"}
+  nomatch:
+    - {Image: /usr/bin/ls, CommandLine: "ls /tmp"}
+    - {CommandLine: "rm -rf /tmp/build"}

@@ -1,0 +1,28 @@
+title: Failed su to root
+id: 911fb5a1-f603-4b21-af60-aeaef1f1a3b1
+status: test
+description: |
+  A local user failed to switch to root with su. Several of these in a row
+  suggest guessing of the root password from an already compromised account.
+author: detectlite contributors
+date: 2026-11-15
+tags:
+  - attack.credential_access
+  - attack.t1110.001
+logsource:
+  product: linux
+  service: auth
+detection:
+  selection:
+    EventType: su_failed
+    TargetUser: root
+  condition: selection
+falsepositives:
+  - Administrators mistyping the root password
+level: low
+tests:
+  match:
+    - {EventType: su_failed, User: alice, TargetUser: root, Tty: pts/0}
+  nomatch:
+    - {EventType: su_session, User: alice, TargetUser: root}
+    - {EventType: su_failed, User: alice, TargetUser: postgres}

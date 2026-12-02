@@ -1,0 +1,29 @@
+title: SSH login accepted (sequence building block)
+id: d71ce1f9-5b7e-4942-b4c9-389701fc9585
+name: ssh_accepted_login
+status: test
+description: |
+  Any successful SSH authentication. Not reported on its own
+  (generate: false); used by the "successful login after brute force"
+  sequence rule.
+author: detectlite contributors
+date: 2026-11-15
+tags:
+  - attack.initial_access
+  - attack.t1078
+logsource:
+  product: linux
+  service: auth
+detection:
+  selection:
+    EventType: ssh_accepted
+  condition: selection
+generate: false
+falsepositives:
+  - Every legitimate login; this rule is only a building block
+level: informational
+tests:
+  match:
+    - {EventType: ssh_accepted, User: alice, SrcIp: 198.51.100.7, AuthMethod: publickey}
+  nomatch:
+    - {EventType: ssh_failed_password, User: alice, SrcIp: 198.51.100.7}

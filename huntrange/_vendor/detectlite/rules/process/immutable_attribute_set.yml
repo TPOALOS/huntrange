@@ -1,0 +1,31 @@
+title: Immutable attribute set with chattr
+id: f846e715-fcbb-4223-ad69-e10ac1f5969f
+status: test
+description: |
+  chattr +i makes a file immutable, even for root, until the flag is removed.
+  Malware uses it to protect its persistence files and dropped keys from
+  clean-up.
+references:
+  - https://attack.mitre.org/techniques/T1222/002/
+author: detectlite contributors
+date: 2026-11-15
+tags:
+  - attack.defense_evasion
+  - attack.t1222.002
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection:
+    CommandLine|re: '\bchattr\s+(-[a-zA-Z]+\s+)?\+[a-z]*i'
+  condition: selection
+falsepositives:
+  - Administrators protecting resolv.conf or similar files on purpose
+level: low
+tests:
+  match:
+    - {CommandLine: "chattr +i /root/.ssh/authorized_keys"}
+    - {CommandLine: "chattr -R +ia /etc/cron.d/upd"}
+  nomatch:
+    - {CommandLine: "chattr -i /etc/resolv.conf"}
+    - {CommandLine: "lsattr /etc/resolv.conf"}
