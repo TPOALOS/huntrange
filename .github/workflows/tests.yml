@@ -14,9 +14,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # macOS and Python 3.9 run in macos.yml (weekly and on demand), so scarce macOS runners never block this check.
+        # The oldest supported Python, one in between and the two newest. macOS runs in macos.yml (weekly and on demand),
+        # so scarce macOS runners never block this check.
         os: [ubuntu-latest]
-        python-version: ["3.10", "3.12", "3.13"]
+        python-version: ["3.9", "3.12", "3.14", "3.15"]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
