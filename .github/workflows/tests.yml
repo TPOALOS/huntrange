@@ -17,7 +17,11 @@ jobs:
         # The oldest supported Python, one in between and the two newest. macOS runs in macos.yml (weekly and on demand),
         # so scarce macOS runners never block this check.
         os: [ubuntu-latest]
-        python-version: ["3.9", "3.12", "3.14", "3.15"]
+        python-version: ["3.12", "3.14", "3.15"]
+        include:
+          # Python 3.9 is built for Ubuntu 24.04, but not for the newer Ubuntu behind ubuntu-latest.
+          - os: ubuntu-24.04
+            python-version: "3.9"
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
